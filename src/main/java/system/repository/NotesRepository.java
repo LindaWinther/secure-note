@@ -28,31 +28,6 @@ public class NotesRepository {
         }
     }
 
-//    public boolean getListOfNoteID (int activeUser) {
-//        String sql = "SELECT id FROM notes WHERE userID = ?";
-//        String listofID = null;
-//
-//        try (Connection connection = DatabaseConnection.getConnection();
-//             PreparedStatement statement = connection.prepareStatement(sql)){
-//
-//            statement.setInt(1,activeUser);
-//            ResultSet resultSet = statement.executeQuery();
-//            String noteText;
-//            int noteID;
-//            if (resultSet.next()) {
-//                noteID = resultSet.getInt("id");
-//                listofID = listofID + noteID;
-//                System.out.println(listofID);
-//                return true;
-//            } else  {
-//                return false;
-//            }
-//
-//        } catch (SQLException e) {
-//            e.printStackTrace();
-//        }
-//        return false;
-
     public boolean getListOfNoteID(int activeUser) {
         String sql = "SELECT id FROM notes WHERE userID = ?";
         listofID.clear();
@@ -141,6 +116,91 @@ public class NotesRepository {
 
             if (rows > 0) {
 //                System.out.println("Note " + noteID + " deleted");
+                return true;
+            }
+//            System.out.println("Unexpected error!");
+            return false;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+    /* ---- ADMIN ---- */
+
+    public boolean getListOfAllNoteID() {
+        String sql = "SELECT * FROM notes";
+        listofID.clear();
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+//            statement.setInt(1, activeUser);
+            ResultSet resultSet = statement.executeQuery();
+            int noteID;
+            int userID;
+            String  username;
+            try {
+                while (resultSet.next()) {
+                    noteID = resultSet.getInt("id");
+//                    userID = resultSet.getInt("userID");
+//                    username = resultSet.getString("username");
+                    listofID.add(noteID);
+//                    listofID.add(userID);
+//                            , username
+
+                }
+                if (listofID.isEmpty()) {
+                    listofID.add(404);
+                    return false;
+                } else {
+                    System.out.println(listofID);
+                    return true;
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            return false;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public boolean readNoteAdmin(int noteID) {
+        String sql = " SELECT note FROM notes WHERE id = ?";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+//            statement.setInt(1, activeUser);
+            statement.setInt(1, noteID);
+            ResultSet resultSet = statement.executeQuery();
+            String noteText;
+
+            if (resultSet.next()) {
+                noteText = resultSet.getString("note");
+
+                System.out.println(noteText);
+                return true;
+            }
+            return false;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public boolean editNoteAdmin (String editNote, int noteID) {
+        String sql = "UPDATE notes SET note = ? WHERE id = ?";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1,editNote);
+//            statement.setInt(2, activeUser);
+            statement.setInt(2, noteID);
+            int rows = statement.executeUpdate();
+
+            if (rows > 0) {
+//                System.out.println("Note " + noteID + " edited successfully");
                 return true;
             }
 //            System.out.println("Unexpected error!");

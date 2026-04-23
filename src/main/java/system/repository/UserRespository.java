@@ -39,6 +39,7 @@ public class UserRespository {
             statement.setString(1, username);
             ResultSet rs = statement.executeQuery();
             String sqlPassword = null;
+
             if (rs.next()) {
                 sqlPassword = rs.getString("password");
             }
@@ -64,6 +65,7 @@ public class UserRespository {
             statement.setString(1, username);
             ResultSet rs = statement.executeQuery();
             int sqlID = -1;
+
             if (rs.next()) {
                 sqlID = rs.getInt("Id");
                 return sqlID;
@@ -78,29 +80,28 @@ public class UserRespository {
         }
     }
 
-//    public boolean getAdmin (String username, int id) {
-//        String sql = "SELECT Id from secure_notes.users WHERE username = ? and role = ? ";
-//
-//        try (Connection c = DatabaseConnection.getConnection();
-//             PreparedStatement statement = c.prepareStatement(sql)) {
-//
-//            statement.setString(1, username);
-//            statement.setString(2, "ADMIN");
-//
-//            ResultSet rs = statement.executeQuery();
-//            int sqlID = -1;
-//            if (rs.next()) {
-//                sqlID = rs.getInt("Id");
-//                Id == id
-//                return true;
-//            } else {
-//                System.out.println("Login failed");
-//                return false;
-//            }
-//
-//
-//        } catch (SQLException e) {
-//            throw new RuntimeException(e);
-//        }
-//    }
+    public boolean getAdmin (String username) {
+        String sql = "SELECT Id from secure_notes.users WHERE username = ? and role = ? ";
+
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement statement = c.prepareStatement(sql)) {
+
+            statement.setString(1, username);
+            statement.setString(2, "ADMIN");
+
+            ResultSet rs = statement.executeQuery();
+
+
+            if (rs.next()) {
+                System.out.println("Admin");
+                return true;
+            } else {
+                System.out.println("not admin");
+                return false;
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

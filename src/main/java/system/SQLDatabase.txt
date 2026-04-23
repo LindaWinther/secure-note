@@ -1,0 +1,25 @@
+
+paste in i sql
+
+drop database if exists secure_notes;
+CREATE DATABASE secure_notes;
+
+use secure_notes;
+
+create table users (
+id INT auto_increment primary key,
+username varchar(100) not null unique,
+password varchar(50)not null,
+role varchar(20)not null default 'USER'
+);
+
+create table notes(
+id int auto_increment primary key,
+userID int not null,
+note varchar(200) not null,
+foreign key (userID) references users(id)
+);
+
+/*To set a user as admin*/
+
+UPDATE users SET role = "ADMIN" WHERE userID = 1;

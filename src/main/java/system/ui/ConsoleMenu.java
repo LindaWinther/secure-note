@@ -18,110 +18,131 @@ public class ConsoleMenu {
 
     int activeUserID = -1;
     String activeUserName = null;
-    int note = -1;
-    boolean run = true;
-    boolean run2 = true;
-    boolean run3 = true;
+    int noteID = -1;
+    boolean isAdmin = false;
 
-    public void start() {
-        while (run) {
-            startMenu();
-        }
-    }
-
-    public void startMenu() {
-        System.out.print(menuChoice1);
-        String choice = scanner.nextLine();
-
-        switch (choice) {
-            case "1":
-                register();
-                break;
-            case "2":
-                login();
-
-                userMenu();
-                break;
-            case "3":
-                run = false;
-                break;
-            default:
-                System.out.println(" Wrong choice");
-                break;
-        }
-    }
-
-
-    public void IAORU(){
-
-        if
-
-        userMenu();
-
-    }
-
-
-    public void userMenu(){
-        while (run2) {
-            if (activeUserID > 0) {
-                System.out.println(menuChoice2);
-                String choice2 = scanner.nextLine();
-                switch (choice2) {
-                    case "1":
-                        addNote();
-                        break;
-                    case "2":
-                        note = showNotesID();
-                        readNote(note);
-                        notesMenu();
-                        break;
-                    case "3":
-                        run2 = false;
-                        break;
-                    default:
-                        System.out.println(" FEl!!!!");
-                        break;
-                }
-            } else {
-                break;
-            }
-        }
-    }
-
-    public void notesMenu(){
-        while (run3) {
-            System.out.println(menuChoice3);
-            String choice3 = scanner.nextLine();
-            switch (choice3) {
-                case "1":
-                    editNote(note);
-                    break;
-                case "2":
-                    deleteNote(note);
-                    break;
-                case "3":
-                    run3 = false;
-                    run2 = true;
-                    break;
-                default:
-                    System.out.println("Something went wrong");
-                    break;
-            }
-        }
-
-    }
-
-    String menuChoice1 =
+    String choice = null;
+    String stringStart =
             ("\n --- Secure Note ---"
                     + "\n 1. Register new user"
                     + "\n 2. Login"
                     + "\n 3. Exit\n");
 
-    String menuChoice2 =
+    public void start() {
+        while (true) {
+            System.out.print(stringStart);
+            choice = scanner.nextLine();
+
+            switch (choice) {
+                case "1":
+                    register();
+                    break;
+                case "2":
+                    login();
+                    break;
+                case "3":
+                    return;
+            }
+        }
+    }
+
+    String stringUserMenu =
             ("\n --- Secure Note ---"
                     + "\n 1. New note"
                     + "\n 2. See notes"
-                    + "\n 3. Go back\n");
+                    + "\n 3. Logout"
+                    + "\n ------------");
+
+    String stringAdminMenu =
+            ("\n --- Secure Note ---"
+                    + "\n 1. New note"
+                    + "\n 2. See notes"
+                    + "\n --- Admin page ---"
+                    + "\n 3. Show all users notes"
+                    + "\n 4. Delete all notes"
+                    + "\n 5. Logout"
+                    + "\n ------------");
+    ;
+
+    public void userMenu() {
+        while (true) {
+            if (activeUserID > 0) {
+                if (!isAdmin) {
+                    System.out.println(stringUserMenu);
+                } if (isAdmin) {
+                    System.out.println(stringAdminMenu);
+                }
+                choice = scanner.nextLine();
+                switch (choice) {
+                    case "1":
+                        addNote();
+                        break;
+                    case "2":
+                        noteID = showNotesID();
+                        readNote(noteID);
+                        notesMenu(noteID);
+                        break;
+                    case "3":
+                        if (!isAdmin) {
+                            return;
+                        }
+                        if (isAdmin) {
+                            noteID = showAllNotesID();
+                            readNoteAdmin(noteID);
+                            notesMenuAdmin(noteID);
+                            break;
+                        }
+                    case "4":
+                        if (isAdmin) {
+//                   deleteAllNote();
+                            return;
+                        }
+                    default:
+                        System.out.println(" FEl!!!!");
+                        break;
+                }
+            }
+        }
+    }
+
+    public void notesMenu(int noteID) {
+        while (true) {
+            System.out.println(menuChoice3);
+            String choice = scanner.nextLine();
+            switch (choice) {
+                case "1":
+                    editNote(noteID);
+                    break;
+                case "2":
+                    deleteNote(noteID);
+                    break;
+                case "0":
+                    System.out.println("Returning...");
+                    return;
+            }
+        }
+    }
+
+    public void notesMenuAdmin(int noteID) {
+        while (true) {
+            System.out.println(menuChoice3);
+            String choice3 = scanner.nextLine();
+            switch (choice3) {
+                case "1":
+                    editNoteAdmin(noteID);
+                    break;
+                case "2":
+                    deleteNote(noteID);
+                    break;
+                case "3":
+               return;
+//                default:
+//                    System.out.println("Something went wrong");
+//                    break;
+            }
+        }
+    }
+
 
     String menuChoice3 =
             ("\n --- Secure Note ---"
@@ -129,6 +150,30 @@ public class ConsoleMenu {
                     + "\n 2. Delete notes"
                     + "\n 3. Go back\n");
 
+
+//    public void adminMenu() {
+//        while (run4) {
+//            System.out.println(adminMenu2);
+//            String choice5 = scanner.nextLine();
+//            switch (choice5) {
+//                case "1":
+//                    run3 = true;
+//                    noteID = showAllNotesID();
+//                    readNoteAdmin(noteID);
+//                    notesMenu(noteID);
+//                    break;
+//                case "2":
+//                    break;
+//                case "3":
+//                    run4 = false;
+////                             = true;
+//
+//                default:
+//                    System.out.println("Something went wrong");
+//                    break;
+//            }
+//        }
+//    }
 
     String adminMenu1 =
             ("\n --- Secure Note ---"
@@ -141,15 +186,15 @@ public class ConsoleMenu {
             ("\n --- Secure Note ---"
                     + "\n --- Admin page ---"
                     + "\n 1. Show all notes"
-                    + "\n 3. Delete all notes"
+                    + "\n 2. Delete all notes"
                     + "\n 3. Exit\n");
 
-    String adminMenu3 =
-            ("\n --- Secure Note ---"
-                    + "\n --- Admin page ---"
-                    + "\n 1. Show all notes"
-                    + "\n 3. Delete all notes"
-                    + "\n 3. Exit\n");
+//    String adminMenu3 =
+//            ("\n --- Secure Note ---"
+//                    + "\n --- Admin page ---"
+//                    + "\n 1. Show all notes"
+//                    + "\n 3. Delete all notes"
+//                    + "\n 3. Exit\n");
 
     private String userPrint() {
         System.out.println(" Enter username: ");
@@ -182,20 +227,20 @@ public class ConsoleMenu {
         String username = userPrint();
         String password = passwordPrint();
 
-        boolean success = userRepo.login(username, password);
-        if (success) {
+        if (userRepo.login(username, password)) {
             activeUserID = userRepo.getID(username);
-            System.out.println(" Login successful.\n Welcome " + username);
-//            System.out.println(" Username: " + username + " ID: " + activeUserID);
-            run2 = true;
+            isAdmin = userRepo.getAdmin(username);
+
+            userMenu();
         } else {
             System.out.println(" Login failed");
         }
     }
 
+
     private void addNote() {
         System.out.println(" Enter note: ");
-        String note = scanner.next();
+        String note = scanner.nextLine();
 
         boolean success = notesRepo.saveNote(activeUserID, note);
         if (success) {
@@ -217,8 +262,34 @@ public class ConsoleMenu {
         }
         System.out.println(" Chose a corresponding number:");
 
-        note = Integer.parseInt(scan.nextLine());
-        return note;
+        noteID = Integer.parseInt(scan.nextLine());
+        return noteID;
+    }
+
+    private int showAllNotesID() {
+        Scanner scan = new Scanner(System.in);
+        System.out.println(" All users notes.");
+
+        boolean success = notesRepo.getListOfAllNoteID();
+        if (success) {
+            System.out.println(" List of notes read successfully");
+        } else {
+            System.out.println(" List of notes read failed");
+        }
+        System.out.println(" Chose a corresponding number:");
+
+        noteID = Integer.parseInt(scan.nextLine());
+        return noteID;
+    }
+
+    private void readNoteAdmin(int note) {
+        boolean success = notesRepo.readNoteAdmin(note);
+
+        if (success) {
+            System.out.println(" Note read successfully");
+        } else {
+            System.out.println(" Note read failed");
+        }
     }
 
     private void readNote(int note) {
@@ -226,7 +297,6 @@ public class ConsoleMenu {
 
         if (success) {
             System.out.println(" Note read successfully");
-            run3 = true;
         } else {
             System.out.println(" Note read failed");
         }
@@ -245,6 +315,19 @@ public class ConsoleMenu {
         }
     }
 
+    private void editNoteAdmin(int note) {
+        System.out.println(" Enter edited note: ");
+        String editedNote = scanner.nextLine();
+
+        boolean success = notesRepo.editNoteAdmin(editedNote, note);
+
+        if (success) {
+            System.out.println(" Note " + note + " edit successfully");
+        } else {
+            System.out.println(" Note edit failed");
+        }
+    }
+
     private void deleteNote(int note) {
         boolean success = notesRepo.deleteNote(activeUserID, note);
 
@@ -255,8 +338,16 @@ public class ConsoleMenu {
         }
     }
 
-    private void getAdmin() {
-        boolean success = userRepo.getAdmin(activeUserName, activeUserID);
+    private boolean getAdmin(String username, int id) {
+        boolean success = userRepo.getAdmin(activeUserName);
+
+        if (success) {
+            System.out.println(" Admin successful");
+            return true;
+        } else {
+            System.out.println(" Admin failed");
+            return false;
+        }
 
     }
 }
