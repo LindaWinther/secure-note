@@ -209,4 +209,46 @@ public class NotesRepository {
             throw new RuntimeException(e);
         }
     }
+
+    public boolean deleteNoteAdmin (int noteID) {
+        String sql = " DELETE FROM notes WHERE  id = ?";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+
+            statement.setInt(1, noteID);
+            int rows = statement.executeUpdate();
+
+            if (rows > 0) {
+//                System.out.println("Note " + noteID + " deleted");
+                return true;
+            }
+//            System.out.println("Unexpected error!");
+            return false;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public boolean deleteAllNoteAdmin () {
+        String sql = " DELETE FROM notes";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            int rows = statement.executeUpdate();
+
+            if (rows > 0) {
+//                System.out.println("Note " + noteID + " deleted");
+                return true;
+            }
+//            System.out.println("Unexpected error!");
+            return false;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
 }

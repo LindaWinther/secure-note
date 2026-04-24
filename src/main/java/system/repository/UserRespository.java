@@ -43,7 +43,7 @@ public class UserRespository {
             if (rs.next()) {
                 sqlPassword = rs.getString("password");
             }
-            if (sqlPassword.equals(password)) {
+            if (sqlPassword != null && sqlPassword.equals(password)) {
 //                System.out.println("Login successful" + username);
                 return true;
             } else {
@@ -70,7 +70,7 @@ public class UserRespository {
                 sqlID = rs.getInt("Id");
                 return sqlID;
             } else {
-                System.out.println("Login failed");
+//                System.out.println("Login failed");
                 return -1;
             }
 
@@ -80,7 +80,7 @@ public class UserRespository {
         }
     }
 
-    public boolean getAdmin (String username) {
+    public boolean getAdmin(String username) {
         String sql = "SELECT Id from secure_notes.users WHERE username = ? and role = ? ";
 
         try (Connection c = DatabaseConnection.getConnection();
@@ -97,6 +97,54 @@ public class UserRespository {
                 return true;
             } else {
                 System.out.println("not admin");
+                return false;
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public boolean changeUsername(int id, String password, String newUsername) {
+        String sql = "UPDATE users SET username = ? WHERE Id = ? and password = ?";
+
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement statement = c.prepareStatement(sql)) {
+
+            statement.setString(1, newUsername);
+            statement.setInt(2, id);
+            statement.setString(3, password);
+
+            int rows = statement.executeUpdate();
+
+            if (rows > 0) {
+                System.out.println("Changed username");
+                return true;
+            } else {
+                return false;
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public boolean changePassword(int id, String oldPassword, String newPassword) {
+        String sql = "UPDATE users SET password = ? WHERE Id = ? and password = ?";
+
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement statement = c.prepareStatement(sql)) {
+
+            statement.setString(1, newPassword);
+            statement.setInt(2, id);
+            statement.setString(3, oldPassword);
+
+            int rows = statement.executeUpdate();
+
+            if (rows > 0) {
+                System.out.println("Changed Password");
+                return true;
+            } else {
                 return false;
             }
 
