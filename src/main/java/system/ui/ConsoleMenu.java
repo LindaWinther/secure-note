@@ -31,7 +31,7 @@ public class ConsoleMenu {
     public void start() {
         while (true) {
             System.out.print(stringStart);
-            choice = readNonEmptyString("Make your choice: ");
+            choice = readNonEmptyString(" : ");
 
             switch (choice) {
                 case "1":
@@ -74,7 +74,7 @@ public class ConsoleMenu {
                 if (isAdmin) {
                     System.out.println(stringAdminMenu);
                 }
-                choice = readNonEmptyString("Make your choice: ");
+                choice = readNonEmptyString(" : ");
                 switch (choice) {
                     case "1":
                         addNote();
@@ -87,7 +87,6 @@ public class ConsoleMenu {
                         readNote(noteID);
                         notesMenu(noteID);
                         break;
-
                     case "3":
                         settingsMenu();
                         break;
@@ -109,6 +108,8 @@ public class ConsoleMenu {
                             deleteAllNoteAdmin();
                             break;
                         }
+                    case "6":
+                        return;
                     default:
                         System.out.println(" FEl!!!!");
                         break;
@@ -138,7 +139,7 @@ public class ConsoleMenu {
     public void notesMenuAdmin(int noteID) {
         while (true) {
             System.out.println(stringNoteMenu);
-            choice = readNonEmptyString("Make your choice: ");
+            choice = readNonEmptyString(": ");
             switch (choice) {
                 case "1":
                     editNoteAdmin(noteID);
@@ -472,7 +473,7 @@ public class ConsoleMenu {
         String password = readNonEmptyString(" Enter your password: ");
         password = encryptString(password);
 
-        boolean success = userRepo.changePassword(id, password, username);
+        boolean success = userRepo.changeUsername(id, password, username);
         if (success) {
             System.out.println(" Change successful");
             return true;
