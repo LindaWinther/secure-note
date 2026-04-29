@@ -11,24 +11,23 @@ public class NotesRepository {
     int count = 0;
     List<Integer> listofID = new ArrayList<>();
 
-    public boolean saveNote(int activeUser, String note) {
+    public boolean saveNote(int userID, String note) {
         String sql = "INSERT INTO notes (userID, note) VALUES (?, ? )";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setInt(1, activeUser);
+            statement.setInt(1, userID);
             statement.setString(2, note);
 
             int rows = statement.executeUpdate();
             return rows > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new RuntimeException(e);
         }
     }
 
-    public boolean getListOfNoteID(int activeUser) {
+    public List<Integer> getListOfNoteID(int activeUser) {
         String sql = "SELECT id FROM notes WHERE userID = ?";
         listofID.clear();
         try (Connection connection = DatabaseConnection.getConnection();
@@ -42,25 +41,18 @@ public class NotesRepository {
                     noteID = resultSet.getInt("id");
                     listofID.add(noteID);
                 }
-                if (listofID.isEmpty()) {
-                    listofID.add(404);
-                    return false;
-                } else {
-                    System.out.println(listofID);
-                    return true;
-                }
             } catch (SQLException e) {
                 e.printStackTrace();
             }
-            return false;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+        return listofID;
     }
 
 
     public boolean readNote(int activeUser, int noteID) {
-        String sql = " SELECT note FROM notes WHERE userID = ? && id = ?";
+        String sql = " SELECT note FROM notes WHERE userID = ? AND id = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -83,14 +75,14 @@ public class NotesRepository {
     }
 
     public boolean editNote(String editNote, int activeUser, int noteID) {
-        String sql = "UPDATE notes SET note = ? WHERE userID = ? AND id = ?";
+        String sql = "UPDATE notes SET note = ? WHERE id = ? AND userID = ? ";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setString(1,editNote);
-            statement.setInt(2, activeUser);
-            statement.setInt(3, noteID);
+            statement.setString(1, editNote);
+            statement.setInt(2, noteID);
+            statement.setInt(3, activeUser);
             int rows = statement.executeUpdate();
 
             if (rows > 0) {
@@ -105,21 +97,20 @@ public class NotesRepository {
     }
 
     public boolean deleteNote(int activeUser, int noteID) {
-        String sql = " DELETE FROM notes WHERE userID = ? AND id = ?";
+        String sql = " DELETE FROM notes WHERE id = ? AND userID = ? or ? = true";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setInt(1, activeUser);
-            statement.setInt(2, noteID);
-            int rows = statement.executeUpdate();
 
-            if (rows > 0) {
-//                System.out.println("Note " + noteID + " deleted");
-                return true;
-            }
-//            System.out.println("Unexpected error!");
-            return false;
+            statement.setInt(1, noteID);
+            statement.setInt(2, activeUser);
+//            statement.setBoolean(3, "ADMIN");
+
+
+            int rows = statement.executeUpdate();
+            return rows > 0;
+
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -128,41 +119,26 @@ public class NotesRepository {
 
     /* ---- ADMIN ---- */
 
-    public boolean getListOfAllNoteID() {
-        String sql = "SELECT * FROM notes";
+    public List<Integer> getListOfAllNoteID() {
+        String sql = "SELECT id FROM notes";
         listofID.clear();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-//            statement.setInt(1, activeUser);
             ResultSet resultSet = statement.executeQuery();
             int noteID;
-            int userID;
-            String  username;
             try {
                 while (resultSet.next()) {
                     noteID = resultSet.getInt("id");
-//                    userID = resultSet.getInt("userID");
-//                    username = resultSet.getString("username");
                     listofID.add(noteID);
-//                    listofID.add(userID);
-//                            , username
-
-                }
-                if (listofID.isEmpty()) {
-                    listofID.add(404);
-                    return false;
-                } else {
-                    System.out.println(listofID);
-                    return true;
                 }
             } catch (SQLException e) {
                 e.printStackTrace();
             }
-            return false;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+        return listofID;
     }
 
     public boolean readNoteAdmin(int noteID) {
@@ -188,13 +164,13 @@ public class NotesRepository {
         }
     }
 
-    public boolean editNoteAdmin (String editNote, int noteID) {
+    public boolean editNoteAdmin(String editNote, int noteID) {
         String sql = "UPDATE notes SET note = ? WHERE id = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setString(1,editNote);
+            statement.setString(1, editNote);
 //            statement.setInt(2, activeUser);
             statement.setInt(2, noteID);
             int rows = statement.executeUpdate();
@@ -210,7 +186,7 @@ public class NotesRepository {
         }
     }
 
-    public boolean deleteNoteAdmin (int noteID) {
+    public boolean deleteNoteAdmin(int noteID) {
         String sql = " DELETE FROM notes WHERE  id = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
@@ -231,7 +207,7 @@ public class NotesRepository {
         }
     }
 
-    public boolean deleteAllNoteAdmin () {
+    public boolean deleteAllNoteAdmin() {
         String sql = " DELETE FROM notes";
 
         try (Connection connection = DatabaseConnection.getConnection();
