@@ -51,7 +51,7 @@ public class NotesRepository {
     }
 
 
-    public boolean readNote(int activeUser, int noteID) {
+    public String readNote(int activeUser, int noteID) {
         String sql = " SELECT note FROM notes WHERE userID = ? AND id = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
@@ -60,15 +60,11 @@ public class NotesRepository {
             statement.setInt(1, activeUser);
             statement.setInt(2, noteID);
             ResultSet resultSet = statement.executeQuery();
-            String noteText;
 
             if (resultSet.next()) {
-                noteText = resultSet.getString("note");
-
-                System.out.println(noteText);
-                return true;
+                return resultSet.getString("note");
             }
-            return false;
+            return null;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -97,7 +93,7 @@ public class NotesRepository {
     }
 
     public boolean deleteNote(int activeUser, int noteID) {
-        String sql = " DELETE FROM notes WHERE id = ? AND userID = ? or ? = true";
+        String sql = " DELETE FROM notes WHERE id = ? AND userID = ? ";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -105,8 +101,6 @@ public class NotesRepository {
 
             statement.setInt(1, noteID);
             statement.setInt(2, activeUser);
-//            statement.setBoolean(3, "ADMIN");
-
 
             int rows = statement.executeUpdate();
             return rows > 0;
@@ -141,7 +135,7 @@ public class NotesRepository {
         return listofID;
     }
 
-    public boolean readNoteAdmin(int noteID) {
+    public String readNoteAdmin(int noteID) {
         String sql = " SELECT note FROM notes WHERE id = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
@@ -150,15 +144,11 @@ public class NotesRepository {
 //            statement.setInt(1, activeUser);
             statement.setInt(1, noteID);
             ResultSet resultSet = statement.executeQuery();
-            String noteText;
 
             if (resultSet.next()) {
-                noteText = resultSet.getString("note");
-
-                System.out.println(noteText);
-                return true;
+                return resultSet.getString("note");
             }
-            return false;
+            return null;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
