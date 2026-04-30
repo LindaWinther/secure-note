@@ -1,8 +1,6 @@
 package system.ui;
 
 import system.model.User;
-import system.repository.NotesRepository;
-import system.repository.UserRespository;
 import system.service.AuthService;
 import system.service.NoteService;
 
