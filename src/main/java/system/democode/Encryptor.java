@@ -19,10 +19,10 @@ public class Encryptor {
         }
     }
 
-    public static void main(String[] args) {
-        String password = "password";
-        String encrypted = encryptString(password);
-        System.out.println(encrypted);
-        System.out.println("Encrypted password: " + encryptString(password));
-    }
+//     static void main() {
+//        String password = "password";
+//        String encrypted = encryptString(password);
+//        System.out.println(encrypted);
+//        System.out.println("Encrypted password: " + encryptString(password));
+//    }
 }
